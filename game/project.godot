@@ -1,0 +1,18 @@
+config_version=5
+[application]
+config/name="Meme Ghetto AFK Adventures"
+config/version="0.2.2"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="MemeGhettoAFKAdventures"
+run/main_scene="res://main.tscn"
+[display]
+window/dpi/allow_hidpi=true
+window/vsync/vsync_mode=0
+window/size/viewport_width=1280
+window/size/viewport_height=240
+window/size/borderless=true
+window/subwindows/embed_subwindows=false
+[rendering]
+renderer/rendering_method="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+environment/defaults/default_clear_color=Color(0.055,0.07,0.13,1)

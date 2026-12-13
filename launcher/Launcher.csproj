@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup>
+  <OutputType>WinExe</OutputType><TargetFramework>net8.0-windows</TargetFramework>
+  <UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms><Nullable>enable</Nullable>
+  <RuntimeIdentifier>win-x64</RuntimeIdentifier><SelfContained>true</SelfContained>
+  <AssemblyName>AFK-Launcher</AssemblyName><Version>1.0.0</Version>
+  <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile><PublishSingleFile>true</PublishSingleFile><IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  <DebugType>none</DebugType><DebugSymbols>false</DebugSymbols>
+ </PropertyGroup>
+ <ItemGroup>
+  <Resource Include="../game/valley.png;../game/shaman.png;../game/trail.png;../game/tools.png;../game/regions.json"><Link>%(Filename)%(Extension)</Link></Resource>
+  <EmbeddedResource Include="public.key" LogicalName="Public"/>
+ </ItemGroup>
+</Project>
