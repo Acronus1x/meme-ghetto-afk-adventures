@@ -1,7 +1,13 @@
 config_version=5
 [application]
+boot_splash/image="res://crest.png"
+boot_splash/bg_color=Color(0.055,0.07,0.13,1)
+boot_splash/fullsize=false
+boot_splash/use_filter=false
+config/icon="res://emblem.png"
+config/windows_native_icon="res://emblem.ico"
 config/name="Meme Ghetto AFK Adventures"
-config/version="0.2.2"
+config/version="0.4.1"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="MemeGhettoAFKAdventures"
 run/main_scene="res://main.tscn"

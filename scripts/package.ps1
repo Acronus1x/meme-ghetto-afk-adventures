@@ -25,7 +25,7 @@ function Get-Asset([string]$Path) {
 $entries=foreach($name in 'AFK.exe','AFK.pck','mga_guard.dll','README.txt','Godot.txt','OFL.txt'){Get-Asset "$Files/$name"}
 $lv=([xml](Get-Content launcher/Launcher.csproj -Raw)).Project.PropertyGroup.Version
 $m=[ordered]@{
- schema_version=1; game_version=$Version; launcher_version=$lv; min_launcher_version='1.0.0';release_tag="v$Version";platform='win-x64';entrypoint='AFK.exe';save_schema=1
+ schema_version=1; game_version=$Version; launcher_version=$lv; min_launcher_version='1.0.0';release_tag="v$Version";platform='win-x64';entrypoint='AFK.exe';save_schema=1;profile_format=2
  notes=(Get-Content $Notes -Raw).Trim();game=(Get-Asset "$out/$zip");launcher=(Get-Asset "$out/$launcher"); files=$entries
 }
 $bytes=[Text.Encoding]::UTF8.GetBytes(($m|ConvertTo-Json -Depth 6))

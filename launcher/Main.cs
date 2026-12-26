@@ -12,9 +12,9 @@ using System.Windows.Threading;
 
 namespace Camp;
 public partial class Main:Window {
- static readonly string Home=Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA")??Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MemeGhetto","AFKAdventures");
+ static readonly string Home=Path.Combine(AppContext.BaseDirectory,"LauncherData");
  readonly string config=Path.Combine(Home,"settings.json");
- string root=Path.Combine(Home,"install");
+ string root=Path.Combine(AppContext.BaseDirectory,"Game");
  Engine engine=null!;
  Package? active,offer;
  CancellationTokenSource? job;
@@ -27,22 +27,28 @@ public partial class Main:Window {
   VersionText.Text="Лаунчер  "+Engine.AppVersion+"   /   Windows x64";
   var cuts=JsonSerializer.Deserialize<int[][][]>(Application.GetResourceStream(new Uri("regions.json",UriKind.Relative)).Stream)!;
   var heroes=new BitmapImage(new Uri("pack://application:,,,/trail.png"));
-  var shaman=new BitmapImage(new Uri("pack://application:,,,/shaman.png"));
+  var shaman=new BitmapImage(new Uri("pack://application:,,,/acronus.png"));
   int[] order={5,3,4,0,1,2};
   for(int i=0;i<6;i++){
    int id=order[i];var r=cuts[id==5?6:0][id==5?0:id*6];
-   if(i==0)Icon=new CroppedBitmap(shaman,new Int32Rect(r[0],r[1],r[2],r[3]));
-   var img=new Image{Source=new CroppedBitmap(id==5?shaman:heroes,new Int32Rect(r[0],r[1],r[2],r[3])),Height=i is 2 or 3?104:88};
-   Canvas.SetLeft(img,327+i*77);Canvas.SetBottom(img,i is 2 or 3?14:22); Cast.Children.Add(img);
+   if(id==5)r=new[]{56,18,214,267};
+   if(i==0)Icon=new BitmapImage(new Uri("pack://application:,,,/emblem.png"));
+   var img=new Image{Source=new CroppedBitmap(id==5?shaman:heroes,new Int32Rect(r[0],r[1],r[2],r[3])),Height=88};
+   Canvas.SetLeft(img,394+i*89-44.0*r[2]/r[3]);Canvas.SetBottom(img,22); Cast.Children.Add(img);
   }
-  try{var o=JsonSerializer.Deserialize<Options>(File.ReadAllText(config))!;root=Path.GetFullPath(o.folder);Auto.IsChecked=o.auto;}catch{}
+  try{var o=JsonSerializer.Deserialize<Options>(File.ReadAllText(config))!;root=Path.GetFullPath(o.folder,AppContext.BaseDirectory);Auto.IsChecked=o.auto;}catch{}
   Loaded+=async (_,_)=>{Setup();await Scan(true);};
   timer.Tick+=(_,_)=>{if(job==null&&engine!=null&&playing!=engine.Running())Display();};timer.Start();
   Closing+=(_,_)=>job?.Cancel();
  }
  void Setup(){
-  try{engine=new Engine(root);}catch{root=Path.Combine(Home,"install");engine=new Engine(root);}
-  Folder.Text=root==Path.Combine(Home,"install")?@"%LOCALAPPDATA%\MemeGhetto\AFKAdventures\install":root;Folder.ToolTip=root;offer=null;Read();
+  try{
+   Directory.CreateDirectory(Home);
+   Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory,"Downloads"));
+  }catch(IOException){Say("Нет доступа к папке. Перенесите лаунчер в доступную для записи папку.");}
+   catch(UnauthorizedAccessException){Say("Выберите доступную для записи папку.");}
+  try{engine=new Engine(root);}catch(IOException x){Say(x.Message);root=Path.Combine(AppContext.BaseDirectory,"Game");engine=new Engine(root);}
+  Folder.Text=root;Folder.ToolTip=root;offer=null;Read();
   try{offer=engine.Local(Path.Combine(AppContext.BaseDirectory,"packages"));}catch{}
   Display();
  }
@@ -69,7 +75,7 @@ public partial class Main:Window {
  }
  void Say(string s){Info.Text=s;Info.ToolTip=s;}
  void SaveOptions(object? sender,RoutedEventArgs? e){
-  try{Directory.CreateDirectory(Home);File.WriteAllText(config,JsonSerializer.Serialize(new Options(root,Auto.IsChecked==true)));}catch(Exception x){Say(x.Message);}
+  try{Directory.CreateDirectory(Home);File.WriteAllText(config,JsonSerializer.Serialize(new Options(root==Path.Combine(AppContext.BaseDirectory,"Game")?"Game":root,Auto.IsChecked==true)));}catch(Exception x){Say(x.Message);}
  }
  async void Refresh(object s,RoutedEventArgs e)=>await Scan(false);
  async Task Scan(bool startup){

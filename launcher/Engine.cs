@@ -17,7 +17,7 @@ using System.Reflection;
 namespace Camp;
 record Asset(string name,long size,string sha256);
 record Manifest(int schema_version,string game_version,string launcher_version,string min_launcher_version,
- string release_tag,string platform,string entrypoint,int save_schema,string notes,Asset game,Asset launcher,Asset[] files);
+ string release_tag,string platform,string entrypoint,int save_schema,string notes,Asset game,Asset launcher,Asset[] files,int profile_format=1);
 record Package(Manifest Data,byte[] Bytes,byte[] Signature,string? Local=null);
 record Pointer(string active,string? previous);
 record Transfer(long done,long total,double rate);
@@ -61,7 +61,7 @@ class Engine {
   using var ec=ECDsa.Create(); ec.ImportSubjectPublicKeyInfo(key,out _);
   Need(bytes.Length<=65536 && signature.Length==64 && ec.VerifyData(bytes,signature,HashAlgorithmName.SHA256,DSASignatureFormat.IeeeP1363FixedFieldConcatenation),"Подпись манифеста недействительна.");
   var m=JsonSerializer.Deserialize<Manifest>(bytes)!;
-  Need(m.schema_version==1&&m.save_schema==1&&m.platform=="win-x64"&&m.entrypoint=="AFK.exe"&&m.release_tag=="v"+m.game_version,"Неподдерживаемая версия манифеста или сохранений.");
+  Need(m.schema_version==1&&m.save_schema==1&&(m.profile_format is 1 or 2)&&m.platform=="win-x64"&&m.entrypoint=="AFK.exe"&&m.release_tag=="v"+m.game_version,"Неподдерживаемая версия манифеста или сохранений.");
   Sem(m.game_version); Sem(m.launcher_version);
   Need(Sem(m.min_launcher_version)<=Sem(AppVersion),"Обновите лаунчер вручную из GitHub Releases.");
   Need(m.game.name==Zip&&m.launcher.name=="AFK-Launcher-win-x64.zip");
@@ -142,7 +142,7 @@ class Engine {
   using var lease=Lease();var state=State()!;
   Need(state.previous!=null,"Нет предыдущей версии.");
   var path=Dir(state.previous!);var old=Local(path);
-  Need(old.Data.save_schema==Installed()!.Data.save_schema,"Разные форматы сохранений.");
+  Need(old.Data.save_schema==Installed()!.Data.save_schema && old.Data.profile_format>=Installed()!.Data.profile_format,"Версия до 0.4 не поддерживает новые профили. Откат заблокирован.");
   Verify(path,old.Data);Atomic(new(state.previous!,state.active));
  }
  async Task Fetch(Package p,string path,IProgress<Transfer>? progress,CancellationToken ct){
@@ -205,7 +205,9 @@ class Engine {
   var before=State();
   if(before!=null)Need(Sem(m.game_version)>=Sem(before.active.Split('-')[0]),"Понижение версии заблокировано.");
   Need(free()>m.files.Sum(a=>a.size)+m.game.size+33554432,"Недостаточно места на диске.");
-  var cache=Path.Combine(root,m.game.sha256+".part");
+  var downloads=Path.GetFullPath(root).Equals(Path.Combine(AppContext.BaseDirectory,"Game"),StringComparison.OrdinalIgnoreCase)?Path.Combine(AppContext.BaseDirectory,"Downloads"):root;
+  Directory.CreateDirectory(downloads);Regular(downloads);
+  var cache=Path.Combine(downloads,m.game.sha256+".part");
   await Fetch(p,cache,progress,ct);
   var id=m.game_version+"-"+Guid.NewGuid().ToString("N");
   var dir=Dir(id);
@@ -224,5 +226,6 @@ class Engine {
    try{Directory.Delete(dir);}catch(IOException){}
    throw;
   }
+  try{File.Delete(cache);}catch(IOException){}catch(UnauthorizedAccessException){}
  }
 }

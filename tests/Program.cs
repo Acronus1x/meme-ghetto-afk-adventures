@@ -98,7 +98,8 @@ await e.Install(newer,null,default);
 Assert(e.Ready()!=null,"offline repair");
 if(args.Length>1){
  await Reject("downgrade",()=>e.Install(older,null,default));
- e.Rollback();Assert(e.Installed()!.Data.game_version==older.Data.game_version,"rollback");e.Rollback();
+ if(older.Data.profile_format<newer.Data.profile_format){await Reject("incompatible rollback",()=>Task.Run(()=>e.Rollback()));Assert(e.Installed()!.Data.game_version==newer.Data.game_version,"new version retained");}
+ else {e.Rollback();Assert(e.Installed()!.Data.game_version==older.Data.game_version,"rollback");e.Rollback();}
 }
 Assert(initial==Values(),"unchanged before offline simulation");
 await Profiles("check");

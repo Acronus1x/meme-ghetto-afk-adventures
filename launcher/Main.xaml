@@ -19,11 +19,7 @@
   <Image Source="valley.png" Stretch="UniformToFill"/>
   <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#F60C1324"/><GradientStop Color="#B3162033" Offset=".31"/><GradientStop Color="#00172233" Offset=".68"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
   <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#0010161F" Offset=".66"/><GradientStop Color="#10161F" Offset="1"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
-  <StackPanel Margin="36,38,0,0" HorizontalAlignment="Left">
-   <TextBlock Text="◆   M E M E   G H E T T O   ◆" FontSize="15" Foreground="#FFE2A7" FontWeight="Bold"/>
-   <TextBlock Text="AFK" FontFamily="Georgia" FontWeight="Bold" FontSize="76" Foreground="#FFD47A"><TextBlock.Effect><DropShadowEffect BlurRadius="1" ShadowDepth="4" Color="#71362B"/></TextBlock.Effect></TextBlock>
-   <TextBlock Text="ADVENTURES" FontFamily="Georgia" FontSize="34" FontWeight="Bold" Margin="2,-10,0,0"/>
-  </StackPanel>
+  <Image Source="crest.png" Width="340" Height="132" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="22,48,0,0" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
   <Canvas x:Name="Cast" IsHitTestVisible="False"/>
  </Grid>
  <Grid Grid.Row="1" Margin="28,2,28,12">
